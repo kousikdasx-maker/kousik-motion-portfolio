@@ -3,926 +3,793 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kousik Das — Video Editor & Motion Designer</title>
+  <title>Kousik Das — Motion &amp; Edit</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #08080a;
-      --surface: #111115;
-      --surface-hover: #18181f;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f5f5f7;
-      --muted: #9898a6;
-      --accent: #a855f7;
-      --accent-soft: rgba(168, 85, 247, 0.14);
-      --max-width: 1120px;
+      --bg: #060608;
+      --panel: #0e0e13;
+      --panel-2: #15151d;
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #f6f6fa;
+      --muted: #9a99ab;
+      --accent: #ef4444;
+      --accent-2: #dc2626;
+      --glow: rgba(239, 68, 68, 0.30);
+      --max: 1140px;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Inter', sans-serif;
-      line-height: 1.6;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Ambient Glow + Cursor Glow */
-    .glow {
+    /* Animated studio grid + spotlight */
+    .bg-grid {
       position: fixed;
-      top: -180px;
-      right: -120px;
-      width: 520px;
-      height: 520px;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.16) 0%, rgba(8, 8, 10, 0) 70%);
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(circle at 50% 25%, black 15%, transparent 78%);
       pointer-events: none;
-      z-index: -1;
+      z-index: -2;
     }
 
-    .cursor-glow {
+    .spotlight {
       position: fixed;
-      width: 340px;
-      height: 340px;
+      width: 560px;
+      height: 560px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, rgba(8, 8, 10, 0) 70%);
-      pointer-events: none;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.24), rgba(220, 38, 38, 0.08) 45%, transparent 72%);
       transform: translate(-50%, -50%);
+      pointer-events: none;
       z-index: -1;
-      opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: left 0.12s ease-out, top 0.12s ease-out;
     }
 
-    .container {
-      width: 90%;
-      max-width: var(--max-width);
-      margin: 0 auto;
-    }
+    .wrap { width: min(92%, var(--max)); margin: 0 auto; }
 
-    /* Navigation */
+    /* Top bar */
     header {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: rgba(8, 8, 10, 0.8);
+      z-index: 50;
       backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(6, 6, 8, 0.72);
+      border-bottom: 1px solid var(--line);
     }
 
     nav {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 1.2rem 0;
+      justify-content: space-between;
+      height: 68px;
     }
 
-    .logo {
+    .brand {
       font-family: 'Space Grotesk', sans-serif;
       font-weight: 700;
-      font-size: 1.2rem;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
       color: var(--text);
       text-decoration: none;
-    }
-
-    .logo span {
-      color: var(--accent);
-    }
-
-    .nav-links {
       display: flex;
-      gap: 2rem;
-      list-style: none;
+      align-items: center;
+      gap: 10px;
     }
 
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .nav-links { display: flex; gap: 28px; list-style: none; }
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.92rem;
-      font-weight: 500;
-      transition: color 0.2s ease;
+      font-size: 0.9rem;
+      transition: color 0.2s;
     }
+    .nav-links a:hover { color: var(--text); }
 
-    .nav-links a:hover {
-      color: var(--text);
-    }
-
-    /* Mobile Hamburger Button */
-    .menu-toggle {
+    .burger {
       display: none;
-      flex-direction: column;
-      gap: 5px;
       background: none;
-      border: none;
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
       cursor: pointer;
-      padding: 4px;
     }
 
-    .menu-toggle span {
-      width: 24px;
-      height: 2px;
-      background: var(--text);
-      border-radius: 2px;
-      transition: transform 0.25s ease, opacity 0.25s ease;
-    }
-
-    .menu-toggle.active span:nth-child(1) {
-      transform: translateY(7px) rotate(45deg);
-    }
-
-    .menu-toggle.active span:nth-child(2) {
-      opacity: 0;
-    }
-
-    .menu-toggle.active span:nth-child(3) {
-      transform: translateY(-7px) rotate(-45deg);
-    }
-
-    /* Scroll Reveal Animations */
-    .reveal {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Hero Section */
+    /* Hero */
     .hero {
-      padding: 7rem 0 5.5rem;
+      padding: 88px 0 64px;
+      position: relative;
     }
 
-    .badge {
+    .meta-bar {
       display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.4rem 0.9rem;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.36);
+      padding: 7px 14px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(168, 85, 247, 0.3);
-      color: #d8b4fe;
-      font-size: 0.82rem;
-      font-weight: 500;
-      margin-bottom: 1.8rem;
-    }
-
-    .badge-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
+      margin-bottom: 28px;
     }
 
     .hero h1 {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2.8rem, 7vw, 5.4rem);
-      line-height: 1.02;
-      letter-spacing: -0.04em;
-      font-weight: 700;
-      max-width: 900px;
-      margin-bottom: 1.6rem;
+      font-size: clamp(2.9rem, 8.2vw, 6.2rem);
+      line-height: 0.96;
+      letter-spacing: -0.045em;
+      max-width: 1020px;
     }
 
-    .hero h1 span {
-      color: var(--accent);
+    .line-mask {
+      display: block;
+      overflow: hidden;
     }
 
-    .hero p {
+    .line-mask span {
+      display: block;
+      transform: translateY(105%);
+      animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .line-mask:nth-child(2) span { animation-delay: 0.12s; }
+
+    @keyframes rise {
+      to { transform: translateY(0); }
+    }
+
+    .grad-text {
+      background: linear-gradient(90deg, #ffffff 0%, #fca5a5 52%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      margin-top: 26px;
+      max-width: 590px;
       color: var(--muted);
-      font-size: clamp(1.02rem, 1.8vw, 1.2rem);
-      max-width: 580px;
-      margin-bottom: 2.5rem;
+      font-size: 1.08rem;
+      line-height: 1.65;
     }
 
-    .hero-actions {
+    .cta-row {
+      margin-top: 34px;
       display: flex;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 14px;
     }
 
     .btn {
-      display: inline-block;
-      padding: 0.9rem 1.7rem;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 500;
+      padding: 13px 22px;
+      border-radius: 10px;
       text-decoration: none;
-      transition: all 0.2s ease;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--text);
-      color: var(--bg);
-      border: none;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent);
-      color: #fff;
-      transform: translateY(-2px);
-    }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--accent);
-      color: #d8b4fe;
-      transform: translateY(-2px);
-    }
-
-    /* Section Styling */
-    section {
-      padding: 5rem 0;
-      border-top: 1px solid var(--border);
-    }
-
-    .section-header {
-      margin-bottom: 3rem;
-    }
-
-    .section-label {
-      color: var(--accent);
-      font-size: 0.82rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      margin-bottom: 0.6rem;
-    }
-
-    .section-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2rem, 4vw, 2.8rem);
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-    }
-
-    /* Work / Projects Grid */
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.8rem;
-    }
-
-    .project-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
+      font-size: 0.94rem;
+      font-family: 'Inter', sans-serif;
+      border: 1px solid transparent;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, color 0.2s;
       cursor: pointer;
-      transition: border-color 0.25s ease, transform 0.25s ease;
     }
 
-    .project-card:hover {
-      border-color: rgba(168, 85, 247, 0.55);
-      transform: translateY(-5px);
+    .btn-glow {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 10px 30px -8px var(--glow);
     }
 
-    .project-preview {
-      aspect-ratio: 16 / 10;
-      background: linear-gradient(135deg, #16161c 0%, #0d0d11 100%);
+    .btn-glow:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -8px var(--glow); }
+
+    .btn-ghost {
+      background: var(--panel);
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .btn-ghost:hover { border-color: rgba(239, 68, 68, 0.58); transform: translateY(-2px); }
+
+    .btn-copied {
+      border-color: var(--accent) !important;
+      color: #fca5a5 !important;
+    }
+
+    /* Marquee strip */
+    .marquee {
+      margin-top: 64px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      background: rgba(14, 14, 19, 0.65);
+    }
+
+    .marquee-track {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border-bottom: 1px solid var(--border);
-      position: relative;
-      padding: 1.5rem;
-      text-align: center;
-      transition: background 0.3s ease;
+      gap: 36px;
+      padding: 14px 0;
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      animation: scroll 22s linear infinite;
     }
 
-    .project-card:hover .project-preview {
-      background: linear-gradient(135deg, #1c1626 0%, #0e0d14 100%);
+    .marquee-track b { color: #fecaca; font-weight: 500; }
+
+    @keyframes scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
     }
 
-    .preview-tag {
-      font-size: 0.72rem;
+    section { padding: 84px 0; }
+
+    .sec-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 34px;
+    }
+
+    .kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
       text-transform: uppercase;
       letter-spacing: 0.14em;
-      color: #d8b4fe;
-      background: var(--accent-soft);
-      padding: 0.3rem 0.7rem;
+    }
+
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      letter-spacing: -0.035em;
+      margin-top: 6px;
+    }
+
+    /* Filter tabs */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      padding: 8px 14px;
       border-radius: 999px;
-      margin-bottom: 0.8rem;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip.active, .chip:hover {
+      color: #fff;
+      border-color: var(--accent);
+      background: rgba(239, 68, 68, 0.2);
     }
 
-    .preview-placeholder-text {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.25rem;
-      color: rgba(255, 255, 255, 0.45);
-      font-weight: 500;
-    }
-
-    .click-hint {
-      position: absolute;
-      bottom: 12px;
-      right: 14px;
-      font-size: 0.75rem;
-      color: var(--muted);
-      opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .project-card:hover .click-hint {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .project-info {
-      padding: 1.5rem;
-    }
-
-    .project-info h3 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.25rem;
-      margin-bottom: 0.4rem;
-    }
-
-    .project-info p {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    /* Project Modal / Lightbox */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 5, 7, 0.85);
-      backdrop-filter: blur(8px);
+    /* Timeline scrubber */
+    .timeline-bar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      z-index: 200;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
-    .modal-overlay.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .modal-content {
-      background: var(--surface);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 680px;
+    .scrubber {
+      flex: 1;
+      height: 5px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
       overflow: hidden;
-      transform: scale(0.95);
-      transition: transform 0.25s ease;
       position: relative;
     }
 
-    .modal-overlay.open .modal-content {
-      transform: scale(1);
+    .scrubber-fill {
+      height: 100%;
+      width: 34%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      animation: playhead 6s ease-in-out infinite alternate;
     }
 
-    .modal-close {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: rgba(8, 8, 10, 0.7);
-      color: var(--text);
-      font-size: 1.25rem;
-      line-height: 1;
-      cursor: pointer;
-      z-index: 10;
-      transition: background 0.2s ease, border-color 0.2s ease;
+    @keyframes playhead {
+      from { width: 12%; }
+      to { width: 92%; }
     }
 
-    .modal-close:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .modal-preview {
-      aspect-ratio: 16 / 9;
-      background: linear-gradient(135deg, #1a1426 0%, #0d0d12 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border-bottom: 1px solid var(--border);
-      padding: 2rem;
-      text-align: center;
-    }
-
-    .modal-body {
-      padding: 2rem;
-    }
-
-    .modal-body h3 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.6rem;
-      margin-bottom: 0.6rem;
-    }
-
-    .modal-body p {
-      color: var(--muted);
-      font-size: 0.98rem;
-      margin-bottom: 1rem;
-    }
-
-    /* About Section */
-    .about-grid {
+    /* Projects */
+    .grid {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 3.5rem;
-      align-items: start;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
     }
 
-    .about-text p {
-      color: var(--muted);
-      font-size: 1.05rem;
-      margin-bottom: 1.2rem;
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: border-color 0.25s, box-shadow 0.25s;
     }
 
-    .about-text p strong {
-      color: var(--text);
-      font-weight: 500;
+    .card:hover {
+      border-color: rgba(239, 68, 68, 0.62);
+      box-shadow: 0 24px 50px -24px rgba(239, 68, 68, 0.45);
     }
 
-    .software-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.8rem;
-    }
-
-    .software-box h3 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.1rem;
-      margin-bottom: 1.2rem;
-    }
-
-    .software-list {
+    .frame {
+      aspect-ratio: 16/9;
+      position: relative;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 0.8rem;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(239, 68, 68, 0.26), transparent 55%),
+        radial-gradient(circle at 18% 85%, rgba(220, 38, 38, 0.16), transparent 50%),
+        var(--panel-2);
+      border-bottom: 1px solid var(--line);
     }
 
-    .software-item {
+    .frame-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 0.8rem 1rem;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .frame-center {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      text-align: center;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 24px;
+    }
+
+    .bars i {
+      display: block;
+      width: 4px;
+      height: 40%;
+      border-radius: 3px;
+      background: linear-gradient(to top, var(--accent), var(--accent-2));
+      animation: eq 1.1s ease-in-out infinite;
+    }
+
+    .bars i:nth-child(2) { animation-delay: 0.15s; }
+    .bars i:nth-child(3) { animation-delay: 0.3s; }
+    .bars i:nth-child(4) { animation-delay: 0.45s; }
+    .bars i:nth-child(5) { animation-delay: 0.2s; }
+
+    @keyframes eq {
+      0%, 100% { height: 28%; }
+      50% { height: 100%; }
+    }
+
+    .card-body { padding: 20px; }
+    .card-body h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; }
+    .card-body p { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+
+    /* Capabilities & Tools */
+    .split { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .tag {
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      font-size: 0.9rem;
+    }
+
+    .tool-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
       font-size: 0.95rem;
     }
+    .tool-row:last-child { border-bottom: none; }
+    .tool-row span { font-family: 'JetBrains Mono', monospace; color: #fca5a5; font-size: 0.82rem; }
 
-    .software-item span {
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-    }
-
-    /* Skills Tags */
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-    }
-
-    .skill-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.3rem 1.4rem;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.02rem;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .skill-card:hover {
-      background: var(--surface-hover);
-      border-color: rgba(168, 85, 247, 0.4);
-      transform: translateY(-2px);
-    }
-
-    .skill-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      flex-shrink: 0;
-    }
-
-    /* Contact Section */
-    .contact-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 3.5rem 2.5rem;
+    /* Contact */
+    .cta-box {
+      background: linear-gradient(145deg, rgba(239, 68, 68, 0.18), rgba(14, 14, 19, 0.95) 55%);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      border-radius: 24px;
+      padding: 54px 28px;
       text-align: center;
     }
+    .cta-box p { color: var(--muted); max-width: 520px; margin: 12px auto 26px; }
 
-    .contact-box h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2rem, 4.5vw, 3.2rem);
-      letter-spacing: -0.03em;
-      margin-bottom: 1rem;
-    }
-
-    .contact-box p {
-      color: var(--muted);
-      max-width: 520px;
-      margin: 0 auto 2rem;
-      font-size: 1.02rem;
-    }
-
-    .social-links {
-      display: flex;
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 4, 6, 0.84);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 1rem;
+      padding: 20px;
+      z-index: 100;
     }
-
-    /* Footer */
-    footer {
-      padding: 2.5rem 0;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.88rem;
+    .modal.open { display: flex; }
+    .modal-card {
+      width: min(680px, 100%);
+      background: var(--panel);
+      border: 1px solid rgba(239, 68, 68, 0.52);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+    }
+    .close-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 5px 11px;
+      cursor: pointer;
+    }
+    .modal-copy { padding: 22px; }
+    .modal-copy h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; margin-bottom: 8px; }
+    .modal-copy p { color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 26px 0 40px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 12px;
     }
 
-    /* Mobile Responsive */
-    @media (max-width: 768px) {
-      .menu-toggle {
-        display: flex;
-      }
-
+    @media (max-width: 820px) {
+      .grid, .split { grid-template-columns: 1fr; }
+      .burger { display: inline-block; }
       .nav-links {
+        display: none;
         position: absolute;
-        top: 100%;
+        top: 68px;
         left: 0;
         right: 0;
-        background: rgba(12, 12, 16, 0.96);
-        backdrop-filter: blur(14px);
-        border-bottom: 1px solid var(--border);
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
         flex-direction: column;
-        gap: 0;
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.3s ease;
+        padding: 18px 4%;
+        gap: 16px;
       }
-
-      .nav-links.open {
-        max-height: 280px;
-      }
-
-      .nav-links li a {
-        display: block;
-        padding: 1rem 5%;
-        border-top: 1px solid rgba(255, 255, 255, 0.04);
-      }
-
-      .cursor-glow {
-        display: none;
-      }
-
-      .hero {
-        padding: 4.5rem 0 3.5rem;
-      }
-
-      .projects-grid,
-      .about-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .contact-box {
-        padding: 2.5rem 1.5rem;
-      }
+      .nav-links.open { display: flex; }
     }
   </style>
 </head>
 <body>
-  <div class="glow"></div>
-  <div class="cursor-glow" id="cursorGlow"></div>
+  <div class="bg-grid"></div>
+  <div class="spotlight" id="spotlight"></div>
 
-  <!-- Navigation -->
   <header>
-    <div class="container">
+    <div class="wrap">
       <nav>
-        <a href="#" class="logo">KOUSIK<span>.</span></a>
-        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
+        <a href="#" class="brand"><span class="pulse-dot"></span>KOUSIK DAS</a>
+        <button class="burger" id="burger">MENU</button>
         <ul class="nav-links" id="navLinks">
-          <li><a href="#work">Work</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#skills">Skills</a></li>
-          <li><a href="#contact">Contact</a></li>
+          <li><a href="#work">Reel</a></li>
+          <li><a href="#craft">Craft</a></li>
+          <li><a href="#contact">Book</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- Hero Section -->
-    <section class="hero" style="border-top: none;">
-      <div class="container reveal">
-        <div class="badge">
-          <span class="badge-dot"></span>
-          Available for freelance projects
+    <section class="hero">
+      <div class="wrap">
+        <div class="meta-bar">
+          <span>TAMLUK, WB</span>
+          <span>•</span>
+          <span>MOTION &amp; EDIT</span>
+          <span>•</span>
+          <span id="clock">24 FPS</span>
         </div>
-        <h1>Video editing &amp; <span>motion design</span> with sharp visual rhythm.</h1>
-        <p>I’m Kousik Das, a freelance video editor and motion designer based in Tamluk, West Bengal, India—crafting clean edits, 2D animations, and high-impact visuals.</p>
-        <div class="hero-actions">
-          <a href="#work" class="btn btn-primary">View Selected Work</a>
-          <a href="#contact" class="btn btn-secondary">Get in Touch</a>
+
+        <h1>
+          <span class="line-mask"><span>CUTS THAT HIT.</span></span>
+          <span class="line-mask"><span class="grad-text">MOTION THAT STAYS.</span></span>
+        </h1>
+
+        <p class="hero-sub">
+          Independent video editor and motion designer building sharp pacing, After Effects graphics, 2D animation, and bold thumbnails.
+        </p>
+
+        <div class="cta-row">
+          <a href="#work" class="btn btn-glow">Explore Reel Slots</a>
+          <a href="#contact" class="btn btn-ghost">Instagram &amp; X</a>
+        </div>
+
+        <div class="marquee">
+          <div class="marquee-track">
+            <b>PREMIERE PRO</b><span>VIDEO EDITING</span><b>AFTER EFFECTS</b><span>2D ANIMATION</span><b>COLOR GRADING</b><span>SOUND DESIGN</span><b>BASIC VFX</b><span>THUMBNAILS</span><b>PHOTOSHOP</b>
+            <b>PREMIERE PRO</b><span>VIDEO EDITING</span><b>AFTER EFFECTS</b><span>2D ANIMATION</span><b>COLOR GRADING</b><span>SOUND DESIGN</span><b>BASIC VFX</b><span>THUMBNAILS</span><b>PHOTOSHOP</b>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Selected Work Section -->
     <section id="work">
-      <div class="container">
-        <div class="section-header reveal">
-          <div class="section-label">Portfolio</div>
-          <h2 class="section-title">Selected Projects</h2>
+      <div class="wrap">
+        <div class="sec-top">
+          <div>
+            <div class="kicker">Sequence Deck</div>
+            <h2>Selected Slots</h2>
+          </div>
+          <div class="filters">
+            <button class="chip active" data-filter="all">All</button>
+            <button class="chip" data-filter="motion">Motion</button>
+            <button class="chip" data-filter="edit">Editing</button>
+            <button class="chip" data-filter="design">Design</button>
+          </div>
         </div>
 
-        <div class="projects-grid">
-          <!-- Project 1 -->
-          <article class="project-card reveal"
-            data-title="Project Slot 01"
-            data-tag="Motion Graphics"
-            data-desc="Space reserved for an upcoming After Effects motion graphics or 2D animation piece. Click again later once you're ready to drop in a real video link or preview image."
-            data-software="Adobe After Effects">
-            <div class="project-preview">
-              <span class="preview-tag">Motion Graphics</span>
-              <div class="preview-placeholder-text">Project 01 — Coming Soon</div>
-              <span class="click-hint">Click to preview ↗</span>
+        <div class="timeline-bar">
+          <span>SEQ_01</span>
+          <div class="scrubber"><div class="scrubber-fill"></div></div>
+          <span id="tc">00:00:12:04</span>
+        </div>
+
+        <div class="grid" id="reelGrid">
+          <article class="card" data-cat="motion" data-title="Slot 01 — Kinetic Motion" data-meta="Ae • 1080x1920 / 16:9 • Ready for Render" data-note="Reserved for your first After Effects motion graphics cut or typography loop.">
+            <div class="frame">
+              <div class="frame-top"><span>MOTION</span><span>00:15</span></div>
+              <div class="frame-center">SLOT 01</div>
+              <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
             </div>
-            <div class="project-info">
-              <h3>Project Slot 01</h3>
-              <p>Space reserved for an upcoming After Effects motion graphics or 2D animation piece.</p>
+            <div class="card-body">
+              <h3>Kinetic Motion Slot</h3>
+              <p>Drop your first After Effects sequence or embed link here.</p>
             </div>
           </article>
 
-          <!-- Project 2 -->
-          <article class="project-card reveal"
-            data-title="Project Slot 02"
-            data-tag="Video Editing"
-            data-desc="Space reserved for an upcoming video edit featuring pacing, color grading, and sound design."
-            data-software="Adobe Premiere Pro">
-            <div class="project-preview">
-              <span class="preview-tag">Video Editing</span>
-              <div class="preview-placeholder-text">Project 02 — Coming Soon</div>
-              <span class="click-hint">Click to preview ↗</span>
+          <article class="card" data-cat="edit" data-title="Slot 02 — Narrative Edit" data-meta="Pr • Pacing + Grade + SFX • Ready for Render" data-note="Reserved for a tight Premiere Pro edit with color balance and sound design.">
+            <div class="frame">
+              <div class="frame-top"><span>EDITING</span><span>01:00</span></div>
+              <div class="frame-center">SLOT 02</div>
+              <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
             </div>
-            <div class="project-info">
-              <h3>Project Slot 02</h3>
-              <p>Space reserved for an upcoming video edit featuring pacing, color grading, and sound design.</p>
+            <div class="card-body">
+              <h3>Narrative Edit Slot</h3>
+              <p>Show off rhythm, cuts, grading, and clean audio transitions.</p>
             </div>
           </article>
 
-          <!-- Project 3 -->
-          <article class="project-card reveal"
-            data-title="Project Slot 03"
-            data-tag="2D Animation &amp; VFX"
-            data-desc="Space reserved for an upcoming creative animation or basic VFX visual showcase."
-            data-software="Adobe After Effects">
-            <div class="project-preview">
-              <span class="preview-tag">2D Animation &amp; VFX</span>
-              <div class="preview-placeholder-text">Project 03 — Coming Soon</div>
-              <span class="click-hint">Click to preview ↗</span>
+          <article class="card" data-cat="motion" data-title="Slot 03 — 2D &amp; VFX" data-meta="Ae • Compositing • Ready for Render" data-note="Reserved for 2D animation experiments or clean VFX composites.">
+            <div class="frame">
+              <div class="frame-top"><span>2D / VFX</span><span>00:24</span></div>
+              <div class="frame-center">SLOT 03</div>
+              <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
             </div>
-            <div class="project-info">
-              <h3>Project Slot 03</h3>
-              <p>Space reserved for an upcoming creative animation or basic VFX visual showcase.</p>
+            <div class="card-body">
+              <h3>2D &amp; VFX Slot</h3>
+              <p>Highlight frame movement, tracked elements, and visual polish.</p>
             </div>
           </article>
 
-          <!-- Project 4 -->
-          <article class="project-card reveal"
-            data-title="Project Slot 04"
-            data-tag="Design"
-            data-desc="Space reserved for an upcoming thumbnail design or graphic design project."
-            data-software="Adobe Photoshop">
-            <div class="project-preview">
-              <span class="preview-tag">Design</span>
-              <div class="preview-placeholder-text">Project 04 — Coming Soon</div>
-              <span class="click-hint">Click to preview ↗</span>
+          <article class="card" data-cat="design" data-title="Slot 04 — Thumbnail &amp; Key Art" data-meta="Ps • High-CTR Framing • Ready for Render" data-note="Reserved for high-contrast thumbnails and graphic design frames.">
+            <div class="frame">
+              <div class="frame-top"><span>DESIGN</span><span>STILL</span></div>
+              <div class="frame-center">SLOT 04</div>
+              <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
             </div>
-            <div class="project-info">
-              <h3>Project Slot 04</h3>
-              <p>Space reserved for an upcoming thumbnail design or graphic design project.</p>
+            <div class="card-body">
+              <h3>Thumbnail &amp; Key Art Slot</h3>
+              <p>Feature bold Photoshop compositions built to stop the scroll.</p>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- About Section -->
-    <section id="about">
-      <div class="container">
-        <div class="section-header reveal">
-          <div class="section-label">About</div>
-          <h2 class="section-title">A bit about me</h2>
+    <section id="craft">
+      <div class="wrap">
+        <div class="sec-top">
+          <div>
+            <div class="kicker">Capabilities</div>
+            <h2>Craft &amp; Stack</h2>
+          </div>
         </div>
 
-        <div class="about-grid">
-          <div class="about-text reveal">
-            <p>Hi, I’m <strong>Kousik Das</strong>, a beginner freelance video editor and motion designer from <strong>Tamluk, West Bengal, India</strong>.</p>
-            <p>I focus on clean storytelling, smooth motion, balanced color grading, and punchy sound design. I’m continuously building my portfolio and sharpening my craft across video and visual design.</p>
+        <div class="split">
+          <div class="box">
+            <div class="kicker">Skills</div>
+            <div class="tags">
+              <span class="tag">Video Editing</span>
+              <span class="tag">After Effects Motion</span>
+              <span class="tag">2D Animation</span>
+              <span class="tag">Color Grading</span>
+              <span class="tag">Sound Design</span>
+              <span class="tag">Basic VFX</span>
+              <span class="tag">Thumbnail Design</span>
+              <span class="tag">Graphic Design</span>
+            </div>
           </div>
 
-          <div class="software-box reveal">
-            <h3>Primary Software</h3>
-            <div class="software-list">
-              <div class="software-item">
-                <strong>Adobe Premiere Pro</strong>
-                <span>Pr</span>
-              </div>
-              <div class="software-item">
-                <strong>Adobe After Effects</strong>
-                <span>Ae</span>
-              </div>
-              <div class="software-item">
-                <strong>Adobe Photoshop</strong>
-                <span>Ps</span>
-              </div>
-            </div>
+          <div class="box">
+            <div class="kicker">Toolkit</div>
+            <div class="tool-row"><strong>Adobe Premiere Pro</strong><span>CUT / GRADE</span></div>
+            <div class="tool-row"><strong>Adobe After Effects</strong><span>MOTION / VFX</span></div>
+            <div class="tool-row"><strong>Adobe Photoshop</strong><span>KEY ART</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Skills Section -->
-    <section id="skills">
-      <div class="container">
-        <div class="section-header reveal">
-          <div class="section-label">Capabilities</div>
-          <h2 class="section-title">Skills</h2>
-        </div>
-
-        <div class="skills-grid reveal">
-          <div class="skill-card"><span class="skill-dot"></span>Video Editing</div>
-          <div class="skill-card"><span class="skill-dot"></span>After Effects Motion Graphics</div>
-          <div class="skill-card"><span class="skill-dot"></span>2D Animation</div>
-          <div class="skill-card"><span class="skill-dot"></span>Color Grading</div>
-          <div class="skill-card"><span class="skill-dot"></span>Sound Design</div>
-          <div class="skill-card"><span class="skill-dot"></span>Basic VFX</div>
-          <div class="skill-card"><span class="skill-dot"></span>Thumbnail Design</div>
-          <div class="skill-card"><span class="skill-dot"></span>Graphic Design</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact Section -->
     <section id="contact">
-      <div class="container">
-        <div class="contact-box reveal">
-          <div class="section-label">Contact</div>
-          <h2>Let’s create something together.</h2>
-          <p>Reach out on Instagram or X to discuss video editing, motion graphics, or thumbnail design for your next project.</p>
-          <div class="social-links">
-            <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Instagram</a>
-            <a href="https://x.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">X (Twitter)</a>
+      <div class="wrap">
+        <div class="cta-box">
+          <div class="kicker">Direct Channels</div>
+          <h2>Let’s cut your next piece.</h2>
+          <p>Message Kousik Das on Instagram, X, or copy my email with your reference link, length, and deadline.</p>
+          <div class="cta-row" style="justify-content:center; margin-top:0;">
+            <a class="btn btn-glow" href="https://instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a class="btn btn-ghost" href="https://x.com/" target="_blank" rel="noopener noreferrer">X (Twitter)</a>
+            <button type="button" class="btn btn-ghost" id="copyEmailBtn" data-email="kousik@example.com">Copy Email</button>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Project Preview Modal -->
-  <div class="modal-overlay" id="projectModal" aria-hidden="true">
-    <div class="modal-content">
-      <button class="modal-close" id="modalClose" aria-label="Close preview">&times;</button>
-      <div class="modal-preview">
-        <span class="preview-tag" id="modalTag">Category</span>
-        <div class="preview-placeholder-text">Preview Coming Soon</div>
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="modalMeta">INSPECTOR</span>
+        <button class="close-btn" id="closeModal">CLOSE</button>
       </div>
-      <div class="modal-body">
-        <h3 id="modalTitle">Project Title</h3>
-        <p id="modalDesc">Project description goes here.</p>
-        <div style="font-size: 0.88rem; color: #d8b4fe;">Software: <strong id="modalSoftware">Adobe After Effects</strong></div>
+      <div class="modal-copy">
+        <h3 id="modalTitle">Slot</h3>
+        <p id="modalNote">Details</p>
       </div>
     </div>
   </div>
 
-  <!-- Footer -->
-  <div class="container">
-    <footer>
-      <span>&copy; 2026 Kousik Das</span>
+  <footer>
+    <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
+      <span>© 2026 Kousik Das</span>
       <span>Tamluk, West Bengal, India</span>
-    </footer>
-  </div>
+    </div>
+  </footer>
 
   <script>
-    // 1. Mobile Hamburger Menu
-    const menuToggle = document.getElementById('menuToggle');
+    const spot = document.getElementById('spotlight');
+    window.addEventListener('pointermove', (e) => {
+      spot.style.left = e.clientX + 'px';
+      spot.style.top = e.clientY + 'px';
+    });
+
+    const burger = document.getElementById('burger');
     const navLinks = document.getElementById('navLinks');
+    burger.addEventListener('click', () => navLinks.classList.toggle('open'));
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
 
-    menuToggle.addEventListener('click', () => {
-      menuToggle.classList.toggle('active');
-      navLinks.classList.toggle('open');
-    });
-
-    navLinks.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        menuToggle.classList.remove('active');
-        navLinks.classList.remove('open');
+    // Filter chips
+    const chips = document.querySelectorAll('.chip');
+    const cards = document.querySelectorAll('.card');
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const f = chip.dataset.filter;
+        cards.forEach(card => {
+          card.style.display = (f === 'all' || card.dataset.cat === f) ? '' : 'none';
+        });
       });
     });
 
-    // 2. Smooth Scroll Reveal Animation
-    const revealElements = document.querySelectorAll('.reveal');
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
+    // Subtle 3D tilt
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
+        const ry = ((e.clientX - r.left) / r.width - 0.5) * 7;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
       });
-    }, { threshold: 0.12 });
-
-    revealElements.forEach(el => revealObserver.observe(el));
-
-    // 3. Subtle Glowing Cursor Follower (Desktop)
-    const cursorGlow = document.getElementById('cursorGlow');
-    window.addEventListener('mousemove', (e) => {
-      cursorGlow.style.opacity = '1';
-      cursorGlow.style.left = e.clientX + 'px';
-      cursorGlow.style.top = e.clientY + 'px';
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
     });
 
-    window.addEventListener('mouseleave', () => {
-      cursorGlow.style.opacity = '0';
-    });
+    // Timecode tick
+    const tc = document.getElementById('tc');
+    let frames = 292;
+    setInterval(() => {
+      frames = (frames + 1) % 1440;
+      const s = String(Math.floor(frames / 24) % 60).padStart(2, '0');
+      const m = String(Math.floor(frames / 1440)).padStart(2, '0');
+      const f = String(frames % 24).padStart(2, '0');
+      tc.textContent = `00:${m}:${s}:${f}`;
+    }, 120);
 
-    // 4. Interactive Project Preview Modal
-    const modal = document.getElementById('projectModal');
-    const modalClose = document.getElementById('modalClose');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalTag = document.getElementById('modalTag');
-    const modalDesc = document.getElementById('modalDesc');
-    const modalSoftware = document.getElementById('modalSoftware');
-
-    document.querySelectorAll('.project-card').forEach(card => {
+    // Inspector modal
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('closeModal');
+    cards.forEach(card => {
       card.addEventListener('click', () => {
-        modalTitle.textContent = card.dataset.title;
-        modalTag.textContent = card.dataset.tag;
-        modalDesc.textContent = card.dataset.desc;
-        modalSoftware.textContent = card.dataset.software;
+        document.getElementById('modalTitle').textContent = card.dataset.title;
+        document.getElementById('modalMeta').textContent = card.dataset.meta;
+        document.getElementById('modalNote').textContent = card.dataset.note;
         modal.classList.add('open');
-        modal.setAttribute('aria-hidden', 'false');
       });
     });
+    closeModal.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
 
-    function closeModal() {
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-    }
-
-    modalClose.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    // Copy Email button
+    const copyEmailBtn = document.getElementById('copyEmailBtn');
+    copyEmailBtn.addEventListener('click', () => {
+      const email = copyEmailBtn.dataset.email;
+      navigator.clipboard.writeText(email).then(() => {
+        copyEmailBtn.textContent = 'Copied!';
+        copyEmailBtn.classList.add('btn-copied');
+        setTimeout(() => {
+          copyEmailBtn.textContent = 'Copy Email';
+          copyEmailBtn.classList.remove('btn-copied');
+        }, 2000);
+      });
     });
   </script>
 </body>
