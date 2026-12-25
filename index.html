@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Das Motion Studio | Kousik Das</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #0d0d0d; color: #fff; }
+    .hero { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 40px 20px; background: radial-gradient(circle at 50% 30%, #ff6b4a33, #0d0d0d 70%); }
+    .hero h1 { font-size: 4em; margin: 0; letter-spacing: -2px; animation: rise 1s ease both; }
+    .hero h1 span { color: #ff6b4a; }
+    .hero p { font-size: 1.3em; color: #bbb; margin: 16px 0 30px; animation: rise 1s ease 0.3s both; }
+    .btn { display: inline-block; background: #ff6b4a; color: #fff; padding: 14px 32px; border-radius: 40px; text-decoration: none; font-weight: bold; animation: rise 1s ease 0.6s both; transition: transform 0.2s; }
+    .btn:hover { transform: scale(1.08); }
+    h2 { text-align: center; font-size: 2.2em; margin: 60px 0 30px; }
+    .work { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 0 20px 60px; }
+    .card { width: 300px; height: 180px; background: #1a1a1a; border: 1px solid #333; border-radius: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #fff; font-weight: bold; transition: transform 0.3s, border-color 0.3s; animation: rise 1s ease both; }
+    .card:hover { transform: translateY(-10px); border-color: #ff6b4a; }
+    .links { text-align: center; padding: 20px 20px 60px; }
+    .links a { color: #ff6b4a; margin: 0 14px; font-size: 1.2em; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    footer { text-align: center; padding: 30px; color: #666; }
+    @keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <h1>Das <span>Motion</span> Studio</h1>
+    <p>Video editing and motion graphics by Kousik Das</p>
+    <a class="btn" href="#work">See my work</a>
+  </section>
+
+  <h2 id="work">Latest Work</h2>
+  <section class="work">
+    <a class="card" href="https://youtu.be/WBG_-_mfFL4" target="_blank">Video 1</a>
+    <a class="card" href="https://www.youtube.com/@dasmotionstudio" target="_blank">Video 2</a>
+    <a class="card" href="https://www.youtube.com/@dasmotionstudio" target="_blank">Video 3</a>
+    <a class="card" href="https://www.youtube.com/@dasmotionstudio" target="_blank">Video 4</a>
+  </section>
+
+  <h2>Find me</h2>
+  <section class="links">
+    <a href="https://www.youtube.com/@dasmotionstudio" target="_blank">YouTube</a>
+    <a href="https://instagram.com/dasmotionstudio" target="_blank">Instagram</a>
+    <a href="https://x.com/dasmotionstudio" target="_blank">X</a>
+  </section>
+
+  <footer>&copy; 2026 Das Motion Studio. Kolkata, West Bengal.</footer>
+</body>
+</html>
