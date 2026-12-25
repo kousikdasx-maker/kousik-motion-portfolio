@@ -1,0 +1,50 @@
+{
+  "studio": "Das Motion Studio",
+  "location": "Tamluk, West Bengal, India",
+  "slots": [
+    {
+      "id": "slot-01",
+      "category": "motion",
+      "label": "MOTION",
+      "duration": "00:15",
+      "title": "Kinetic Motion Slot",
+      "modalTitle": "Slot 01 — Kinetic Motion",
+      "meta": "Ae • 1080x1920 / 16:9 • Ready for Render",
+      "summary": "Drop your first After Effects sequence or embed link here.",
+      "note": "Reserved for your first After Effects motion graphics cut or typography loop."
+    },
+    {
+      "id": "slot-02",
+      "category": "edit",
+      "label": "EDITING",
+      "duration": "01:00",
+      "title": "Narrative Edit Slot",
+      "modalTitle": "Slot 02 — Narrative Edit",
+      "meta": "Pr • Pacing + Grade + SFX • Ready for Render",
+      "summary": "Show off rhythm, cuts, grading, and clean audio transitions.",
+      "note": "Reserved for a tight Premiere Pro edit with color balance and sound design."
+    },
+    {
+      "id": "slot-03",
+      "category": "motion",
+      "label": "2D / VFX",
+      "duration": "00:24",
+      "title": "2D & VFX Slot",
+      "modalTitle": "Slot 03 — 2D & VFX",
+      "meta": "Ae • Compositing • Ready for Render",
+      "summary": "Highlight frame movement, tracked elements, and visual polish.",
+      "note": "Reserved for 2D animation experiments or clean VFX composites."
+    },
+    {
+      "id": "slot-04",
+      "category": "design",
+      "label": "DESIGN",
+      "duration": "STILL",
+      "title": "Thumbnail & Key Art Slot",
+      "modalTitle": "Slot 04 — Thumbnail & Key Art",
+      "meta": "Ps • High-CTR Framing • Ready for Render",
+      "summary": "Feature bold Photoshop compositions built to stop the scroll.",
+      "note": "Reserved for high-contrast thumbnails and graphic design frames."
+    }
+  ]
+}
