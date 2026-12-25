@@ -47,13 +47,28 @@ const FALLBACK_MANIFEST = {
   ]
 };
 
-// Spotlight follower
+// Spotlight follower (GPU-composited, zero transition lag)
 const spot = document.getElementById("spotlight");
-if (spot) {
-  window.addEventListener("pointermove", (e) => {
-    spot.style.left = e.clientX + "px";
-    spot.style.top = e.clientY + "px";
-  });
+if (spot && window.matchMedia("(hover: hover)").matches) {
+  let targetX = -9999;
+  let targetY = -9999;
+  let rafId = null;
+
+  const renderSpot = () => {
+    spot.style.transform = `translate3d(${targetX - 280}px, ${targetY - 280}px, 0)`;
+    rafId = null;
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      targetX = e.clientX;
+      targetY = e.clientY;
+      if (!rafId) rafId = requestAnimationFrame(renderSpot);
+    },
+    { passive: true }
+  );
 }
 
 // Mobile menu
